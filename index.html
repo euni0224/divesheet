@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>다이빙 번호 도우미</title>
+  <link rel="stylesheet" href="style.css?v=20261203zK">
+</head>
+<body>
+  <header>
+    <h1>🏊 다이빙 번호 도우미</h1>
+    <p class="sub">번호 뜻 풀이 · 동작 애니메이션 · 난이도(DD) · 점수 계산 — World Aquatics 2024 규정 기준</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="motion" role="tab">다이브 보기</button>
+    <button class="tab" data-tab="list" role="tab">전체 목록</button>
+    <button class="tab" data-tab="score" role="tab">점수 계산</button>
+    <button class="tab" data-tab="guide" role="tab">번호 읽는 법</button>
+  </nav>
+
+  <main>
+    <!-- 다이브 보기: 번호 뜻 + 번호 만들기 + 동작 -->
+    <section id="motion" class="panel active">
+      <div class="card pick-card">
+        <div class="qp-top">
+          <div class="qp-search">
+            <label for="mNum">번호나 이름으로 찾기</label>
+            <div class="ac-wrap">
+              <input id="mNum" type="text" value="101A" spellcheck="false" autocomplete="off" placeholder="예: 107C · 앞돌기 · 비틀기" role="combobox" aria-expanded="false" aria-controls="mSuggest">
+              <ul id="mSuggest" class="ac-list" role="listbox" hidden></ul>
+            </div>
+          </div>
+          <div class="qp-height">
+            <label>높이</label>
+            <div class="seg-btns" id="mHeightBtns" role="group" aria-label="높이"></div>
+            <select id="mHeight" hidden>
+            <option value="1">1m 스프링보드</option>
+            <option value="3" selected>3m 스프링보드</option>
+            <option value="5">5m 플랫폼</option>
+            <option value="7.5">7.5m 플랫폼</option>
+            <option value="10">10m 플랫폼</option>
+          </select>
+          </div>
+        </div>
+        <div class="qp-examples"><span class="b-lab">예시</span><div class="chips" id="examples"></div></div>
+        <div class="builder">
+          <div class="b-row"><span class="b-lab">방향</span><div class="b-body"><div class="seg-btns wrap" data-for="mGroup"></div><select id="mGroup" hidden>
+                <option value="0">1 물 보고 앞돌기 — 공식 이름 “앞으로” · 물을 보고 서서 물 쪽으로 돌아요</option>
+                <option value="1">2 물 등지고 뒤돌기 — 공식 이름 “뒤로” · 물을 등지고 서서 물 쪽으로 돌아요</option>
+                <option value="2">3 물 보고 뒤돌기 — 공식 이름 “반대로” · 물을 보고 서서 발판 쪽으로 돌아요</option>
+                <option value="3">4 물 등지고 앞돌기 — 공식 이름 “안쪽으로” · 물을 등지고 서서 발판 쪽으로 돌아요</option>
+                <option value="a0">61 물구나무 물 등지고 앞돌기 — 공식 이름 “물구나무 앞으로” · 물을 등지고 물구나무 → 물 쪽으로</option>
+                <option value="a1">62 물구나무 물 보고 뒤돌기 — 공식 이름 “물구나무 뒤로” · 물을 보고 물구나무 → 물 쪽으로</option>
+                <option value="a2">63 물구나무 물 등지고 뒤돌기 — 공식 이름 “물구나무 반대로” · 물을 등지고 물구나무 → 발판 쪽으로</option>
+                <option value="a3">64 물구나무 물 보고 앞돌기 — 공식 이름 “물구나무 안쪽으로” · 물을 보고 물구나무 → 발판 쪽으로</option>
+              </select></div></div>
+          <div class="b-row"><span class="b-lab">공중돌기</span><div class="b-body"><div class="seg-btns wrap" data-for="mSom"></div><select id="mSom" hidden></select></div></div>
+          <div class="b-row"><span class="b-lab">비틀기</span><div class="b-body"><div class="seg-btns wrap" data-for="mTwist"></div><select id="mTwist" hidden></select></div></div>
+          <div class="b-row"><span class="b-lab">자세</span><div class="b-body"><div class="seg-btns wrap" data-for="mPos"></div><select id="mPos" hidden>
+                <option value="A">A 몸 쭉 펴기</option>
+                <option value="B">B 접기(파이크) — 무릎 펴고 몸 접기</option>
+                <option value="C">C 웅크리기(턱) — 무릎 끌어안기</option>
+                <option value="D">D 자유 자세 — 비틀기 다이브만</option>
+              </select>
+            <label class="fly-toggle"><input type="checkbox" id="mFly"> 플라잉 <small>(처음 반 바퀴는 몸 펴고)</small></label></div></div>
+        </div>
+      </div>
+      <div id="mMsg"></div>
+      <div id="mSummary"></div>
+      <div class="card stage-card">
+        <div class="stage-head">
+          <h3 class="stage-title">동작 보기</h3>
+          <div class="legend">
+            <select id="mView" aria-label="화면">
+              <option value="follow">선수 따라가며 크게</option>
+              <option value="full">발판부터 물까지 전체</option>
+            </select>
+            <label class="lr"><input type="checkbox" id="mTrail"> 지나온 자세 겹쳐 보기</label>
+            <label class="lr"><input type="checkbox" id="mLR"> 왼쪽/오른쪽 색으로 구분</label>
+            <span id="lrLegend" hidden><span class="sw" style="background:#3b82f6"></span>왼쪽 <span class="sw" style="background:#f97316"></span>오른쪽</span>
+            <span class="sw dot" style="background:#facc15"></span>수영복 앞(배 쪽)
+          </div>
+        </div>
+        <p class="takeoff" id="mTakeoff"></p>
+        <canvas id="mCanvas"></canvas>
+        <div class="readout">
+          <div><span>지금 동작</span><b id="rStage">-</b></div>
+          <div><span>공중돌기</span><b id="rRot">-</b></div>
+          <div><span>비틀기</span><b id="rTwist">-</b></div>
+          <div><span>수면 위 높이</span><b id="rHeight">-</b></div>
+        </div>
+        <!-- 타임라인 -->
+        <div class="timeline">
+          <div class="track" id="mTrack">
+            <div class="track-segs" id="mSegs"></div>
+            <div class="track-ticks" id="mTicks"></div>
+            <div class="playhead" id="mHead"></div>
+          </div>
+          <input type="range" id="mSlider" min="0" max="1000" value="0" aria-label="타임라인">
+          <div class="controls">
+            <button class="ctl" id="mStart" title="처음으로 (Home)">⏮</button>
+            <button class="ctl" id="mBack" title="한 프레임 뒤로 (←)">◀︎ 1</button>
+            <button class="ctl play" id="mPlay" title="재생/일시정지 (Space)">▶ 재생</button>
+            <button class="ctl" id="mFwd" title="한 프레임 앞으로 (→)">1 ▶︎</button>
+            <button class="ctl" id="mEnd" title="끝으로 (End)">⏭</button>
+            <select id="mSpeed" aria-label="재생 속도">
+              <option value="0.1">0.1배</option>
+              <option value="0.25" selected>0.25배</option>
+              <option value="0.5">0.5배</option>
+              <option value="1">1배 (실제 속도)</option>
+            </select>
+            <label class="loop"><input type="checkbox" id="mLoop" checked> 반복</label>
+            <span class="time" id="mTime">0.00s / 0.00s</span>
+          </div>
+          <div class="phase-list" id="mPhases"></div>
+        </div>
+        <p class="note">옆에서 본 모습을 단순하게 그린 동작이에요. 도는 바퀴 수·비틀기 수·자세는 번호와 똑같지만, 동작 타이밍은 실제 선수와 다를 수 있어요. <span class="kbd-hint">단축키: Space 재생/정지, ←/→ 한 프레임, Home/End.</span></p>
+      </div>
+      <div id="mTable"></div>
+    </section>
+
+    <!-- 3. 전체 목록 -->
+    <section id="list" class="panel">
+      <div class="card grid-form">
+        <div>
+          <label for="lHeight">높이</label>
+          <select id="lHeight">
+            <option value="1">1m 스프링보드</option>
+            <option value="3" selected>3m 스프링보드</option>
+            <option value="5">5m 플랫폼</option>
+            <option value="7.5">7.5m 플랫폼</option>
+            <option value="10">10m 플랫폼</option>
+          </select>
+        </div>
+        <div>
+          <label for="lGroup">종류</label>
+          <select id="lGroup">
+            <option value="">종류 전체</option>
+            <option value="1">1 물 보고 앞돌기 — 공식 이름 “앞으로” · 물을 보고 서서 물 쪽으로 돌아요</option>
+            <option value="2">2 물 등지고 뒤돌기 — 공식 이름 “뒤로” · 물을 등지고 서서 물 쪽으로 돌아요</option>
+            <option value="3">3 물 보고 뒤돌기 — 공식 이름 “반대로” · 물을 보고 서서 발판 쪽으로 돌아요</option>
+            <option value="4">4 물 등지고 앞돌기 — 공식 이름 “안쪽으로” · 물을 등지고 서서 발판 쪽으로 돌아요</option>
+            <option value="5">5 비틀기 — 공중에서 돌면서 몸을 옆으로 비틀어요</option>
+            <option value="6">6 물구나무 — 플랫폼 끝에서 물구나무 섰다가 시작해요</option>
+          </select>
+        </div>
+        <div>
+          <label for="lSearch">검색</label>
+          <input id="lSearch" type="text" placeholder="예: 405, 2바퀴 반">
+        </div>
+        <div>
+          <label for="lSort">정렬</label>
+          <select id="lSort">
+            <option value="num">번호순</option>
+            <option value="ddAsc">난이도 낮은 순</option>
+            <option value="ddDesc">난이도 높은 순</option>
+          </select>
+        </div>
+      </div>
+      <p class="note" id="listCount"></p>
+      <div class="table-wrap"><table id="listTable"></table></div>
+    </section>
+
+    <!-- 4. 점수 계산 -->
+    <section id="score" class="panel">
+      <div class="card">
+        <label for="sNum">다이빙 번호 (입력하거나 선택)</label>
+        <input id="sNum" type="text" value="5253B" spellcheck="false" class="num-input">
+        <div id="sPick"></div>
+      </div>
+      <div class="card grid-form">
+        <div>
+          <label for="sHeight">높이</label>
+          <select id="sHeight">
+            <option value="1">1m 스프링보드</option>
+            <option value="3" selected>3m 스프링보드</option>
+            <option value="5">5m 플랫폼</option>
+            <option value="7.5">7.5m 플랫폼</option>
+            <option value="10">10m 플랫폼</option>
+          </select>
+        </div>
+        <div>
+          <label for="sJudges">심판 수</label>
+          <select id="sJudges">
+            <option value="5">5명 (가장 높은·낮은 점수 1개씩 빼기)</option>
+            <option value="7" selected>7명 (가장 높은·낮은 점수 2개씩 빼기)</option>
+          </select>
+        </div>
+        <div>
+          <label for="sDD">난이도(DD) — 어려울수록 큰 수</label>
+          <input id="sDD" type="number" step="0.1" min="1" max="5">
+        </div>
+      </div>
+      <div class="card">
+        <label>심판 점수 (0 ~ 10, 0.5 단위)</label>
+        <div class="judges" id="judges"></div>
+      </div>
+      <div id="scoreResult"></div>
+    </section>
+
+    <!-- 5. 안내 -->
+    <section id="guide" class="panel">
+      <div class="card guide">
+        <h2>다이빙 번호 읽는 법</h2>
+        <p>번호는 <b>숫자 3~4자리 + 자세 알파벳</b>이에요.</p>
+        <h3>① 첫째 자리: 종류</h3>
+        <p class="note">"앞으로·뒤로·반대로·안쪽으로"는 공식 이름이에요. 이 사이트에서는 알아보기 쉽게 <b>어느 쪽을 보고 서서 어느 쪽으로 도는지</b>로 불러요.</p>
+        <table class="mini">
+          <tr><th>1</th><td><b>물 보고 앞돌기</b> (공식: 앞으로) — 물을 보고 서서 물 쪽으로 돌아요. 앞구르기와 같아요</td></tr>
+          <tr><th>2</th><td><b>물 등지고 뒤돌기</b> (공식: 뒤로) — 물을 등지고 서서 물 쪽으로 돌아요. 뒤구르기와 같아요</td></tr>
+          <tr><th>3</th><td><b>물 보고 뒤돌기</b> (공식: 반대로) — 앞으로 뛰지만 <b>발판 쪽으로</b> 뒤돌기를 해요</td></tr>
+          <tr><th>4</th><td><b>물 등지고 앞돌기</b> (공식: 안쪽으로) — 뒤로 서 있지만 <b>발판 쪽(안쪽)</b>으로 앞돌기를 해요</td></tr>
+          <tr><th>5</th><td><b>비틀기</b> — 공중에서 돌면서 몸을 옆으로(세로축으로) 비틀어요</td></tr>
+          <tr><th>6</th><td><b>물구나무</b> — 플랫폼 끝에서 물구나무 섰다가 시작해요 (플랫폼만)</td></tr>
+        </table>
+        <h3>② 1~4번 종류</h3>
+        <p>둘째 자리: 0 보통 / 1 플라잉(처음 반 바퀴는 몸을 쭉 펴고 날기) · 셋째 자리: <b>반 바퀴를 몇 번 도는지</b><br>
+        예) 5 → 반 바퀴 5번 = 2바퀴 반 · 5바퀴 반은 1011처럼 두 자리</p>
+        <h3>③ 5번 종류(비틀기)</h3>
+        <p>5 + 방향(1~4) + 반 바퀴 도는 횟수 + <b>반 바퀴 비트는 횟수</b><br>예) 5253B = 물 등지고 뒤돌기 · 공중돌기 2바퀴 반 · 비틀기 1바퀴 반 · 접기 자세</p>
+        <h3>④ 6번 종류(물구나무)</h3>
+        <p>6 + 방향(1~4) + 반 바퀴 도는 횟수 (+ 반 바퀴 비트는 횟수)</p>
+        <h3>⑤ 마지막 알파벳: 공중 자세</h3>
+        <table class="mini">
+          <tr><th>A</th><td><b>몸 쭉 펴기</b> — 몸을 일자로 쭉 펴요 (Straight)</td></tr>
+          <tr><th>B</th><td><b>접기</b> — 무릎은 펴고 허리를 접어요. 공식 이름 “파이크(Pike)”</td></tr>
+          <tr><th>C</th><td><b>웅크리기</b> — 무릎을 굽혀 끌어안아요. 공식 이름 “턱(Tuck)” (얼굴의 턱이 아니에요)</td></tr>
+          <tr><th>D</th><td><b>자유 자세</b> — 비틀기 다이브에서만, 자세를 자유롭게 섞어요</td></tr>
+        </table>
+        <h3>난이도(DD) 계산</h3>
+        <p>DD(난이도) = 도는 바퀴 수 점수 + 자세 점수 + 비틀기 점수 + 출발 방식 점수 + 물을 못 보고 들어가는 입수 점수. 이 사이트는 World Aquatics 2024년 규정(부록 8·10)의 공식으로 계산하고, 공식 표(부록 9·11)와 대조해 검증했어요.</p>
+        <p>번호 목록·전체 목록에는 <b>공식 DD 표에 실린 다이브만</b> 나와요. 표에 없는 번호를 직접 입력하면 규정 공식으로 계산한 <b>참고값</b>을 보여 주고, 표에서 비어 있는 칸은 <span style="color:#94a3b8">(괄호)</span>로 표시해요.</p>
+        <h3>점수</h3>
+        <p>개인 종목: 심판 5명이면 가장 높은·낮은 점수를 1개씩, 7명이면 2개씩 빼요. 남은 3개 점수를 더한 뒤 난이도(DD)를 곱해요.</p>
+        <p class="note">대회 공식 기록에는 반드시 대회 측의 공식 DD 표를 확인하세요.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="dd.js?v=20261203zK"></script>
+  <script src="picker.js?v=20261203zK"></script>
+  <script src="motion.js?v=20261203zK"></script>
+  <script src="app.js?v=20261203zK"></script>
+  <script src="motion-ui.js?v=20261203zK"></script>
+</body>
+</html>

@@ -244,37 +244,61 @@
     sel.value = String(value);
     if (sel.value !== String(value) && items.length) sel.value = String(items[0][0]);
   }
-  // 구성 셀렉트의 선택지를 현재 방향·높이에 맞춤 (불가능한 자세는 흐리게)
+  // 공식 표(지금 높이)에 있는 다이브만 고를 수 있게: 방향 → 공중돌기 → 비틀기 → 플라잉 → 자세 순서로 좁혀 감
+  const offCache = {};
+  function officialParts(height) {
+    if (!offCache[height]) {
+      offCache[height] = D.allDives(height).map((r) => ({ g: r.p.arm ? 'a' + r.p.dir : String(r.p.dir), h: r.p.h, t: r.p.t, fly: !!r.p.fly, pos: r.pos }));
+    }
+    return offCache[height];
+  }
+  // want: 번호에서 온 값(그대로 보여 줌). 없으면 버튼으로 고른 것 → 공식 표에 없는 값은 가능한 값으로 옮김
   function refreshParts(want) {
-    const g = $('mGroup').value, arm = g.startsWith('a');
     const height = $('mHeight').value;
+    const off = officialParts(height);
+    // 방향
+    Array.from($('mGroup').options).forEach((o) => { o.disabled = !off.some((x) => x.g === o.value); });
+    if (!want && $('mGroup').selectedOptions[0] && $('mGroup').selectedOptions[0].disabled) {
+      const ok = Array.from($('mGroup').options).find((o) => !o.disabled);
+      if (ok) $('mGroup').value = ok.value;
+    }
+    const g = $('mGroup').value, arm = g.startsWith('a');
+    const inG = off.filter((x) => x.g === g);
+    // 공중돌기
     const maxH = height === '10' && !arm ? 11 : 9;
     const soms = [];
     for (let h = arm ? 0 : 1; h <= maxH; h++) {
       if (h === 10) continue;
-      soms.push([h, h === 0 ? '돌지 않음 (물구나무 다이브)' : D.halfKo(h)]);
+      soms.push([h, h === 0 ? '돌지 않음 (물구나무 다이브)' : D.halfKo(h), !inG.some((x) => x.h === h)]);
     }
-    setOptions($('mSom'), soms, want ? want.h : $('mSom').value);
-    const tws = [[0, '없음']];
-    for (let tw = 1; tw <= 9; tw++) tws.push([tw, D.halfKo(tw)]);
-    setOptions($('mTwist'), tws, want ? want.t : $('mTwist').value);
-    $('mFly').disabled = arm || Number($('mTwist').value) > 0;
-    if ($('mFly').disabled) $('mFly').checked = false;
-    if (want) $('mFly').checked = !!want.fly && !$('mFly').disabled;
-    // 자세: 지금 높이에서 가능한 것만 고를 수 있게
-    const code = partsCode();
-    const p = code ? D.parse(code) : null;
-    const cur = want && want.pos ? want.pos : $('mPos').value;
-    const items = ['A', 'B', 'C', 'D'].map((pos) => {
-      const rr = p && p.ok ? D.computeDD(p, pos, height) : { ok: false };
-      return [pos, `${pos} ${D.POS[pos].ko}${!rr.ok ? ' (불가)' : rr.official ? '' : ' (표에 없음)'}`, !rr.ok];
-    });
-    setOptions($('mPos'), items, cur);
-    if ($('mPos').selectedOptions[0] && $('mPos').selectedOptions[0].disabled) {
-      const firstOk = items.find((x) => !x[2]);
-      if (firstOk) $('mPos').value = firstOk[0];
-    }
+    pickOption($('mSom'), soms, want ? want.h : $('mSom').value, !want);
+    const hs = Number($('mSom').value);
+    const inS = inG.filter((x) => x.h === hs);
+    // 비틀기
+    const tws = [];
+    for (let tw = 0; tw <= 9; tw++) tws.push([tw, tw === 0 ? '없음' : D.halfKo(tw), !inS.some((x) => x.t === tw)]);
+    pickOption($('mTwist'), tws, want ? want.t : $('mTwist').value, !want);
+    const ts = Number($('mTwist').value);
+    const inT = inS.filter((x) => x.t === ts);
+    // 플라잉: 공식 표에 있는 쪽만
+    const flyOk = inT.some((x) => x.fly), plainOk = inT.some((x) => !x.fly);
+    $('mFly').disabled = !(flyOk && plainOk);
+    if (want) $('mFly').checked = !!want.fly;
+    else if (flyOk && !plainOk) $('mFly').checked = true;
+    else if (!flyOk) $('mFly').checked = false;
+    const inF = inT.filter((x) => x.fly === $('mFly').checked);
+    // 자세
+    const items = ['A', 'B', 'C', 'D'].map((pos) => [pos, `${pos} ${D.POS[pos].ko}`, !inF.some((x) => x.pos === pos)]);
+    pickOption($('mPos'), items, want && want.pos ? want.pos : $('mPos').value, !want);
     renderChips();
+  }
+  // 선택지 채우고 값 고르기. move가 참이면 막힌 값은 가능한 첫 값으로 옮김
+  function pickOption(sel, items, value, move) {
+    setOptions(sel, items, value);
+    if (move && sel.selectedOptions[0] && sel.selectedOptions[0].disabled) {
+      const ok = items.find((x) => !x[2]);
+      if (ok) sel.value = String(ok[0]);
+    }
   }
   function partsCode() {
     const g = $('mGroup').value, arm = g.startsWith('a');
@@ -397,7 +421,14 @@
   $('mNum').addEventListener('input', () => { clearTimeout(typeTimer); typeTimer = setTimeout(() => onNumberTyped(false), 300); });
   $('mNum').addEventListener('change', () => onNumberTyped(true));
   $('mNum').addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(typeTimer); onNumberTyped(true); } });
-  $('mHeight').addEventListener('change', () => { fillPick(); syncPartsFromNumber(); load(); });
+  // 높이를 바꿨을 때 지금 번호가 그 높이의 공식 표에 없으면, 가능한 다이브로 맞춰 옮김
+  $('mHeight').addEventListener('change', () => {
+    fillPick();
+    syncPartsFromNumber();
+    const p = D.parse($('mNum').value);
+    if (p.ok && p.pos && !D.isOfficial(p.code, p.pos, $('mHeight').value)) onPartsChange();
+    else load();
+  });
   $('mView').addEventListener('change', render);
   $('mTrail').addEventListener('change', render);
   $('mLR').addEventListener('change', () => { $('lrLegend').hidden = !$('mLR').checked; render(); });

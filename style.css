@@ -269,3 +269,7 @@ td.pick:hover { outline: 2px solid #0a74c4; outline-offset: -2px; }
   .qp-examples { align-items: flex-start; flex-direction: column; gap: 4px; }
 }
 .ac-list li em i { font-style: normal; font-weight: 700; color: #fff; background: #475569; border-radius: 999px; padding: 1px 6px; margin-right: 4px; }
+/* 선택된 버튼은 마우스를 올려도 흰 글자 유지 */
+.sb-btn.on:hover:not(:disabled) { background: #075a99; border-color: #075a99; color: #fff; }
+/* 번호로 직접 입력한 값이 공식 표에 없을 때: 선택은 보이되 흐리게 */
+.sb-btn.on:disabled { background: #9cc3e3; border-color: #9cc3e3; color: #fff; }

@@ -348,7 +348,7 @@
       const ps = p.fly ? 0.3 : 0.06;
       // 1½바퀴 이하(101~103 등)는 몸을 편 채 올라가다가 최고점 근처에서 접음(사람은 접힌 채로 높이 못 올라감)
       foldLate = !arm && !p.fly && p.h <= 3;
-      if (foldLate && pos === 'B') posPhi = 125;   // 1½바퀴 이하는 조금 열린 접기(손으로 정강이를 잡는 정도)
+      // B는 회전 수와 상관없이 가슴이 허벅지에 붙도록 꽉 접음(사진처럼 손은 오금·종아리 뒤를 감쌈)
       sched = {
         pIn: arm ? (s) => smooth(0.02, 0.12, s) : foldLate ? (s) => smooth(sApex - 0.1, sApex + 0.02, s) : (s) => smooth(ps, ps + 0.12, s), oneUp: zero, q: zero, tw: zero, pikeOut: zero, open: 0.72,
         segs: [['rise', p.fly ? '공중동작: 플라잉 (몸 쭉 편 채 날기)' : arm ? '공중동작: 손 떼고 떠오르기' : '공중동작: 발판에서 떠오르기', 0, ps + 0.06], ['pos', `공중동작: ${info.name} 자세로 돌기`, ps + 0.06, 0.74], ['open', '공중동작: 몸 펴기 (다리 먼저, 팔은 나중에)', 0.74, 0.9], ['entry', '입수동작: 물 들어갈 준비 (물 보기)', 0.9, 1]],
